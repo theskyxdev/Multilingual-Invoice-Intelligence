@@ -1,12 +1,39 @@
 {
-  "python311_available": false,
-  "venv_created": false,
-  "dependencies_installed": false,
-  "paddleocr_import_ok": false,
-  "ocr_test_ran": false,
-  "status": "needs_install",
-  "message": "Python 3.11 not found. Only Python 3.13 is installed. PaddlePaddle 2.6.0 is incompatible with Python 3.13. See python311_install_guide.md for installation steps.",
-  "detected_python_versions": ["3.13"],
-  "required_python_version": "3.11",
-  "next_step": "Install Python 3.11 from https://www.python.org/downloads/release/python-3119/ then re-run this workflow step"
+  "python311_available": true,
+  "venv_created": true,
+  "dependencies_installed": true,
+  "paddleocr_import_ok": true,
+  "ocr_test_ran": true,
+  "report_path": "evaluation/results/stage0_ocr_results.md",
+  "status": "complete",
+  "message": "Stage 0 complete. See report at evaluation/results/stage0_ocr_results.md",
+  "installed_versions": {
+    "python": "3.11.9",
+    "paddlepaddle": "2.6.2",
+    "paddleocr": "2.7.3",
+    "numpy": "1.26.4",
+    "opencv_python": "4.6.0.66",
+    "pillow": "13.0.0"
+  },
+  "ocr_results_summary": {
+    "total_bills": 15,
+    "successful": 15,
+    "failed": 0,
+    "english_avg_confidence": 0.977,
+    "hindi_avg_confidence": 0.782,
+    "marathi_avg_confidence": 0.783,
+    "field_detection": {
+      "gstin": "5/15 (33.3%)",
+      "invoice_number": "8/15 (53.3%)",
+      "date": "5/15 (33.3%)",
+      "total": "15/15 (100%)"
+    }
+  },
+  "notes": [
+    "paddlepaddle pinned to 2.6.2 (2.6.0 removed from PyPI)",
+    "opencv-python pinned to 4.6.0.66 (paddleocr 2.7.3 requires <=4.6.0.66)",
+    "numpy resolved to 1.26.4 (OpenCV 4.6.x compiled against numpy 1.x ABI)",
+    "protobuf pinned to 3.20.2 (paddlepaddle requirement; onnxruntime has a conflicting requirement but import works)",
+    "Low GSTIN/date detection on Hindi/Marathi is due to regex matching garbled text, not OCR failure"
+  ]
 }

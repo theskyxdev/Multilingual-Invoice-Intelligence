@@ -1,0 +1,39 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Distribution / build
+dist/
+build/
+*.egg-info/
+
+# PaddleOCR model cache (downloaded at runtime, not committed)
+# Models are cached to ~/.paddleocr by PaddleOCR automatically
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment files with secrets
+.env
+*.env
+
+# Node (for React frontend, later stages)
+node_modules/

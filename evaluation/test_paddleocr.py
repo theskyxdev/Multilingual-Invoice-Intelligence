@@ -90,7 +90,8 @@ def process_bill(ocr: PaddleOCR, bill_meta: Dict, sample_data_dir: Path) -> Dict
     """
     filename = bill_meta['filename']
     language = bill_meta['language']
-    image_path = str(sample_data_dir / 'bills' / filename)
+    # generate_bills.py saves into bills/{lang_code}/{filename}
+    image_path = str(sample_data_dir / 'bills' / language / filename)
     
     result = {
         'filename': filename,
