@@ -1,0 +1,12 @@
+{
+  "python311_available": false,
+  "venv_created": false,
+  "dependencies_installed": false,
+  "paddleocr_import_ok": false,
+  "ocr_test_ran": false,
+  "status": "needs_install",
+  "message": "Python 3.11 not found. Only Python 3.13 is installed. PaddlePaddle 2.6.0 is incompatible with Python 3.13. See python311_install_guide.md for installation steps.",
+  "detected_python_versions": ["3.13"],
+  "required_python_version": "3.11",
+  "next_step": "Install Python 3.11 from https://www.python.org/downloads/release/python-3119/ then re-run this workflow step"
+}
