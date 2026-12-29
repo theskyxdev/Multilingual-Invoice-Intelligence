@@ -1,0 +1,577 @@
+{
+  "version": "1.0",
+  "generated_by": "generate_bills.py",
+  "note": "All money values in integer paise (1 rupee = 100 paise). No real personal data.",
+  "bills": [
+    {
+      "filename": "sample_en_001.jpg",
+      "language": "en",
+      "ground_truth": {
+        "shop_name": "Green Mart",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-001",
+        "invoice_date": "2024-03-15",
+        "subtotal_paise": 84000,
+        "cgst_paise": 4200,
+        "sgst_paise": 4200,
+        "igst_paise": 0,
+        "total_paise": 92400,
+        "line_items": [
+          {
+            "description": "Rice (Basmati)",
+            "quantity": 10.0,
+            "unit": "kg",
+            "rate_paise": 4500,
+            "amount_paise": 45000
+          },
+          {
+            "description": "Wheat Flour",
+            "quantity": 5.0,
+            "unit": "kg",
+            "rate_paise": 3000,
+            "amount_paise": 15000
+          },
+          {
+            "description": "Mustard Oil",
+            "quantity": 2.0,
+            "unit": "L",
+            "rate_paise": 12000,
+            "amount_paise": 24000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_en_002.jpg",
+      "language": "en",
+      "ground_truth": {
+        "shop_name": "Sunrise Stores",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-002",
+        "invoice_date": "2024-03-16",
+        "subtotal_paise": 33600,
+        "cgst_paise": 1680,
+        "sgst_paise": 1680,
+        "igst_paise": 0,
+        "total_paise": 36960,
+        "line_items": [
+          {
+            "description": "Sugar",
+            "quantity": 5.0,
+            "unit": "kg",
+            "rate_paise": 4200,
+            "amount_paise": 21000
+          },
+          {
+            "description": "Salt",
+            "quantity": 2.0,
+            "unit": "kg",
+            "rate_paise": 1800,
+            "amount_paise": 3600
+          },
+          {
+            "description": "Tea Leaves",
+            "quantity": 1.0,
+            "unit": "500g",
+            "rate_paise": 9000,
+            "amount_paise": 9000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_en_003.jpg",
+      "language": "en",
+      "ground_truth": {
+        "shop_name": "City General Store",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-003",
+        "invoice_date": "2024-03-17",
+        "subtotal_paise": 33500,
+        "cgst_paise": 1675,
+        "sgst_paise": 1675,
+        "igst_paise": 0,
+        "total_paise": 36850,
+        "line_items": [
+          {
+            "description": "Soap (bar)",
+            "quantity": 4.0,
+            "unit": "pcs",
+            "rate_paise": 3500,
+            "amount_paise": 14000
+          },
+          {
+            "description": "Detergent",
+            "quantity": 1.0,
+            "unit": "kg",
+            "rate_paise": 8500,
+            "amount_paise": 8500
+          },
+          {
+            "description": "Toothpaste",
+            "quantity": 2.0,
+            "unit": "pcs",
+            "rate_paise": 5500,
+            "amount_paise": 11000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_en_004.jpg",
+      "language": "en",
+      "ground_truth": {
+        "shop_name": "Laxmi Traders",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-004",
+        "invoice_date": "2024-03-18",
+        "subtotal_paise": 51000,
+        "cgst_paise": 2550,
+        "sgst_paise": 2550,
+        "igst_paise": 0,
+        "total_paise": 56100,
+        "line_items": [
+          {
+            "description": "Chana Dal",
+            "quantity": 2.0,
+            "unit": "kg",
+            "rate_paise": 9500,
+            "amount_paise": 19000
+          },
+          {
+            "description": "Moong Dal",
+            "quantity": 1.0,
+            "unit": "kg",
+            "rate_paise": 11000,
+            "amount_paise": 11000
+          },
+          {
+            "description": "Toor Dal",
+            "quantity": 2.0,
+            "unit": "kg",
+            "rate_paise": 10500,
+            "amount_paise": 21000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_en_005.jpg",
+      "language": "en",
+      "ground_truth": {
+        "shop_name": "National Grocers",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-005",
+        "invoice_date": "2024-03-19",
+        "subtotal_paise": 54000,
+        "cgst_paise": 2700,
+        "sgst_paise": 2700,
+        "igst_paise": 0,
+        "total_paise": 59400,
+        "line_items": [
+          {
+            "description": "Groundnut Oil",
+            "quantity": 1.0,
+            "unit": "L",
+            "rate_paise": 16500,
+            "amount_paise": 16500
+          },
+          {
+            "description": "Coconut Oil",
+            "quantity": 1.0,
+            "unit": "500ml",
+            "rate_paise": 9500,
+            "amount_paise": 9500
+          },
+          {
+            "description": "Ghee",
+            "quantity": 1.0,
+            "unit": "500g",
+            "rate_paise": 28000,
+            "amount_paise": 28000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_hi_001.jpg",
+      "language": "hi",
+      "ground_truth": {
+        "shop_name": "पटेल किराना",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-006",
+        "invoice_date": "2024-03-15",
+        "subtotal_paise": 84000,
+        "cgst_paise": 4200,
+        "sgst_paise": 4200,
+        "igst_paise": 0,
+        "total_paise": 92400,
+        "line_items": [
+          {
+            "description": "चावल (बासमती)",
+            "quantity": 10.0,
+            "unit": "kg",
+            "rate_paise": 4500,
+            "amount_paise": 45000
+          },
+          {
+            "description": "गेहूं का आटा",
+            "quantity": 5.0,
+            "unit": "kg",
+            "rate_paise": 3000,
+            "amount_paise": 15000
+          },
+          {
+            "description": "सरसों का तेल",
+            "quantity": 2.0,
+            "unit": "L",
+            "rate_paise": 12000,
+            "amount_paise": 24000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_hi_002.jpg",
+      "language": "hi",
+      "ground_truth": {
+        "shop_name": "शर्मा जनरल स्टोर",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-007",
+        "invoice_date": "2024-03-16",
+        "subtotal_paise": 33600,
+        "cgst_paise": 1680,
+        "sgst_paise": 1680,
+        "igst_paise": 0,
+        "total_paise": 36960,
+        "line_items": [
+          {
+            "description": "चीनी",
+            "quantity": 5.0,
+            "unit": "kg",
+            "rate_paise": 4200,
+            "amount_paise": 21000
+          },
+          {
+            "description": "नमक",
+            "quantity": 2.0,
+            "unit": "kg",
+            "rate_paise": 1800,
+            "amount_paise": 3600
+          },
+          {
+            "description": "चाय पत्ती",
+            "quantity": 1.0,
+            "unit": "500g",
+            "rate_paise": 9000,
+            "amount_paise": 9000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_hi_003.jpg",
+      "language": "hi",
+      "ground_truth": {
+        "shop_name": "राम मेडिकल स्टोर",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-008",
+        "invoice_date": "2024-03-17",
+        "subtotal_paise": 9500,
+        "cgst_paise": 475,
+        "sgst_paise": 475,
+        "igst_paise": 0,
+        "total_paise": 10450,
+        "line_items": [
+          {
+            "description": "Paracetamol",
+            "quantity": 10.0,
+            "unit": "pcs",
+            "rate_paise": 200,
+            "amount_paise": 2000
+          },
+          {
+            "description": "Bandage",
+            "quantity": 2.0,
+            "unit": "pcs",
+            "rate_paise": 1500,
+            "amount_paise": 3000
+          },
+          {
+            "description": "Antiseptic",
+            "quantity": 1.0,
+            "unit": "bottle",
+            "rate_paise": 4500,
+            "amount_paise": 4500
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_hi_004.jpg",
+      "language": "hi",
+      "ground_truth": {
+        "shop_name": "कृष्णा ट्रेडर्स",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-009",
+        "invoice_date": "2024-03-18",
+        "subtotal_paise": 51000,
+        "cgst_paise": 2550,
+        "sgst_paise": 2550,
+        "igst_paise": 0,
+        "total_paise": 56100,
+        "line_items": [
+          {
+            "description": "चना दाल",
+            "quantity": 2.0,
+            "unit": "kg",
+            "rate_paise": 9500,
+            "amount_paise": 19000
+          },
+          {
+            "description": "मूंग दाल",
+            "quantity": 1.0,
+            "unit": "kg",
+            "rate_paise": 11000,
+            "amount_paise": 11000
+          },
+          {
+            "description": "अरहर दाल",
+            "quantity": 2.0,
+            "unit": "kg",
+            "rate_paise": 10500,
+            "amount_paise": 21000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_hi_005.jpg",
+      "language": "hi",
+      "ground_truth": {
+        "shop_name": "भारत किराना",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-010",
+        "invoice_date": "2024-03-19",
+        "subtotal_paise": 54000,
+        "cgst_paise": 2700,
+        "sgst_paise": 2700,
+        "igst_paise": 0,
+        "total_paise": 59400,
+        "line_items": [
+          {
+            "description": "मूंगफली का तेल",
+            "quantity": 1.0,
+            "unit": "L",
+            "rate_paise": 16500,
+            "amount_paise": 16500
+          },
+          {
+            "description": "नारियल तेल",
+            "quantity": 1.0,
+            "unit": "500ml",
+            "rate_paise": 9500,
+            "amount_paise": 9500
+          },
+          {
+            "description": "घी",
+            "quantity": 1.0,
+            "unit": "500g",
+            "rate_paise": 28000,
+            "amount_paise": 28000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_mr_001.jpg",
+      "language": "mr",
+      "ground_truth": {
+        "shop_name": "देशमुख किराणा",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-011",
+        "invoice_date": "2024-03-15",
+        "subtotal_paise": 84000,
+        "cgst_paise": 4200,
+        "sgst_paise": 4200,
+        "igst_paise": 0,
+        "total_paise": 92400,
+        "line_items": [
+          {
+            "description": "तांदूळ (बासमती)",
+            "quantity": 10.0,
+            "unit": "kg",
+            "rate_paise": 4500,
+            "amount_paise": 45000
+          },
+          {
+            "description": "गव्हाचे पीठ",
+            "quantity": 5.0,
+            "unit": "kg",
+            "rate_paise": 3000,
+            "amount_paise": 15000
+          },
+          {
+            "description": "मोहरीचे तेल",
+            "quantity": 2.0,
+            "unit": "L",
+            "rate_paise": 12000,
+            "amount_paise": 24000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_mr_002.jpg",
+      "language": "mr",
+      "ground_truth": {
+        "shop_name": "जोशी जनरल स्टोअर",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-012",
+        "invoice_date": "2024-03-16",
+        "subtotal_paise": 33600,
+        "cgst_paise": 1680,
+        "sgst_paise": 1680,
+        "igst_paise": 0,
+        "total_paise": 36960,
+        "line_items": [
+          {
+            "description": "साखर",
+            "quantity": 5.0,
+            "unit": "kg",
+            "rate_paise": 4200,
+            "amount_paise": 21000
+          },
+          {
+            "description": "मीठ",
+            "quantity": 2.0,
+            "unit": "kg",
+            "rate_paise": 1800,
+            "amount_paise": 3600
+          },
+          {
+            "description": "चहा पाने",
+            "quantity": 1.0,
+            "unit": "500g",
+            "rate_paise": 9000,
+            "amount_paise": 9000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_mr_003.jpg",
+      "language": "mr",
+      "ground_truth": {
+        "shop_name": "पाटील ट्रेडर्स",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-013",
+        "invoice_date": "2024-03-17",
+        "subtotal_paise": 51000,
+        "cgst_paise": 2550,
+        "sgst_paise": 2550,
+        "igst_paise": 0,
+        "total_paise": 56100,
+        "line_items": [
+          {
+            "description": "हरभरा डाळ",
+            "quantity": 2.0,
+            "unit": "kg",
+            "rate_paise": 9500,
+            "amount_paise": 19000
+          },
+          {
+            "description": "मूग डाळ",
+            "quantity": 1.0,
+            "unit": "kg",
+            "rate_paise": 11000,
+            "amount_paise": 11000
+          },
+          {
+            "description": "तूर डाळ",
+            "quantity": 2.0,
+            "unit": "kg",
+            "rate_paise": 10500,
+            "amount_paise": 21000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_mr_004.jpg",
+      "language": "mr",
+      "ground_truth": {
+        "shop_name": "महाराष्ट्र किराणा",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-014",
+        "invoice_date": "2024-03-18",
+        "subtotal_paise": 54000,
+        "cgst_paise": 2700,
+        "sgst_paise": 2700,
+        "igst_paise": 0,
+        "total_paise": 59400,
+        "line_items": [
+          {
+            "description": "शेंगदाणा तेल",
+            "quantity": 1.0,
+            "unit": "L",
+            "rate_paise": 16500,
+            "amount_paise": 16500
+          },
+          {
+            "description": "खोबरेल तेल",
+            "quantity": 1.0,
+            "unit": "500ml",
+            "rate_paise": 9500,
+            "amount_paise": 9500
+          },
+          {
+            "description": "तूप",
+            "quantity": 1.0,
+            "unit": "500g",
+            "rate_paise": 28000,
+            "amount_paise": 28000
+          }
+        ]
+      }
+    },
+    {
+      "filename": "sample_mr_005.jpg",
+      "language": "mr",
+      "ground_truth": {
+        "shop_name": "यादव स्टोअर",
+        "gstin": "27AABCU9603R1ZM",
+        "invoice_number": "INV-2024-015",
+        "invoice_date": "2024-03-19",
+        "subtotal_paise": 33500,
+        "cgst_paise": 1675,
+        "sgst_paise": 1675,
+        "igst_paise": 0,
+        "total_paise": 36850,
+        "line_items": [
+          {
+            "description": "साबण",
+            "quantity": 4.0,
+            "unit": "pcs",
+            "rate_paise": 3500,
+            "amount_paise": 14000
+          },
+          {
+            "description": "वॉशिंग पावडर",
+            "quantity": 1.0,
+            "unit": "kg",
+            "rate_paise": 8500,
+            "amount_paise": 8500
+          },
+          {
+            "description": "टूथपेस्ट",
+            "quantity": 2.0,
+            "unit": "pcs",
+            "rate_paise": 5500,
+            "amount_paise": 11000
+          }
+        ]
+      }
+    }
+  ]
+}
