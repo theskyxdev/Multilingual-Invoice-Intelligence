@@ -9,13 +9,14 @@ __pycache__/
 *.pyo
 *.pyd
 .Python
+*.pytest_cache/
 
 # Distribution / build
 dist/
 build/
 *.egg-info/
 
-# PaddleOCR model cache (downloaded at runtime, not committed)
+# PaddleOCR model cache
 # Models are cached to ~/.paddleocr by PaddleOCR automatically
 
 # Jupyter
@@ -37,3 +38,19 @@ Thumbs.db
 
 # Node (for React frontend, later stages)
 node_modules/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploads directory
+uploads/*
+!uploads/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/database/*
+!backend/database/.gitkeep
+
+# Evaluation results (auto-generated)
+evaluation/results/
