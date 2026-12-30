@@ -56,6 +56,11 @@
 ```
 
 ---
+<img width="1902" height="1015" alt="Screenshot 2026-12-30 111039" src="https://github.com/user-attachments/assets/a2cdc500-bce2-4f22-832e-1a5adc15e138" />
+
+
+<img width="1872" height="1026" alt="Screenshot 2026-12-30 111212" src="https://github.com/user-attachments/assets/9209e0f0-e5f4-4166-9a04-6e2750af2c02" />
+
 
 ## 🚀 Quick Start
 
