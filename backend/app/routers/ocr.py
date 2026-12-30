@@ -33,14 +33,15 @@ async def process_ocr(
     if bill is None:
         raise HTTPException(status_code=404, detail="Bill not found")
     
-    # Determine image path: use processed_image_path if exists and file is on disk
-    # otherwise use file_path
+    # Determine image path.
+    # Prefer the ORIGINAL file — the processed image may be aggressively cropped.
+    # We fall back to processed only if original is missing.
     image_path = None
-    
-    if bill.processed_image_path and os.path.exists(bill.processed_image_path):
-        image_path = bill.processed_image_path
-    elif bill.file_path and os.path.exists(bill.file_path):
+
+    if bill.file_path and os.path.exists(bill.file_path) and bill.file_type != 'pdf':
         image_path = bill.file_path
+    elif bill.processed_image_path and os.path.exists(bill.processed_image_path):
+        image_path = bill.processed_image_path
     
     # Validate image file exists
     if image_path is None:

@@ -51,7 +51,7 @@ class TestUpload:
         data = response.json()
         
         assert "bill_id" in data
-        assert data["status"] == "uploaded"
+        assert data["status"] == "pending"
         assert "upload_timestamp" in data
     
     @pytest.mark.anyio

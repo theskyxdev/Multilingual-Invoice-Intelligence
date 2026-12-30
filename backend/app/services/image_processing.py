@@ -113,107 +113,52 @@ def deskew(image: np.ndarray) -> np.ndarray:
 
 def crop_document(image: np.ndarray) -> np.ndarray:
     """
-    Detect document edges and crop to the detected document boundary.
-    
-    Uses Canny edge detection and finds the largest quadrilateral contour.
-    Falls back to bounding rectangle if no quadrilateral is found.
-    
+    Lightly crop to remove large blank borders only.
+
+    Uses a conservative approach: finds the bounding box of all non-white
+    content and adds a generous margin. If the crop would remove more than
+    20% of the image in any dimension, the original is returned unchanged.
+    This prevents the previous aggressive quadrilateral transform from
+    destroying synthetic or photo bills.
+
     Args:
         image: Input image as numpy array (BGR format).
-        
+
     Returns:
-        Cropped image.
+        Cropped image (or original if crop is unsafe).
     """
-    # Convert to grayscale
-    if len(image.shape) == 3:
-        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    else:
-        gray = image.copy()
-    
-    # Apply Gaussian blur to reduce noise
-    blurred = cv2.GaussianBlur(gray, (5, 5), 0)
-    
-    # Apply Canny edge detection
-    edges = cv2.Canny(blurred, 50, 150)
-    
-    # Find contours
-    contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    
-    if not contours:
-        return image
-    
-    # Sort contours by area (largest first)
-    contours = sorted(contours, key=cv2.contourArea, reverse=True)
-    
-    # Try to find a quadrilateral
-    quadrilateral = None
-    for contour in contours[:10]:  # Check top 10 contours
-        area = cv2.contourArea(contour)
-        if area < 5000:  # Skip small contours
-            continue
-        
-        # Approximate the contour
-        peri = cv2.arcLength(contour, True)
-        approx = cv2.approxPolyDP(contour, 0.02 * peri, True)
-        
-        if len(approx) == 4:
-            quadrilateral = approx
-            break
-    
     h, w = image.shape[:2]
-    
-    if quadrilateral is not None:
-        # Perspective transform
-        pts = quadrilateral.reshape(4, 2).astype(np.float32)
-        
-        # Order points: top-left, top-right, bottom-right, bottom-left
-        s = pts.sum(axis=1)
-        top_left = pts[np.argmin(s)]
-        bottom_right = pts[np.argmax(s)]
-        
-        diff = np.diff(pts, axis=1)
-        top_right = pts[np.argmin(diff)]
-        bottom_left = pts[np.argmax(diff)]
-        
-        ordered_pts = np.array([top_left, top_right, bottom_right, bottom_left], dtype=np.float32)
-        
-        # Calculate destination dimensions
-        width_a = np.sqrt(((bottom_right[0] - bottom_left[0]) ** 2) + ((bottom_right[1] - bottom_left[1]) ** 2))
-        width_b = np.sqrt(((top_right[0] - top_left[0]) ** 2) + ((top_right[1] - top_left[1]) ** 2))
-        max_width = int(max(width_a, width_b))
-        
-        height_a = np.sqrt(((top_right[0] - bottom_right[0]) ** 2) + ((top_right[1] - bottom_right[1]) ** 2))
-        height_b = np.sqrt(((top_left[0] - bottom_left[0]) ** 2) + ((top_left[1] - bottom_left[1]) ** 2))
-        max_height = int(max(height_a, height_b))
-        
-        # Destination points
-        dst = np.array([
-            [0, 0],
-            [max_width - 1, 0],
-            [max_width - 1, max_height - 1],
-            [0, max_height - 1]
-        ], dtype=np.float32)
-        
-        # Get perspective transform
-        matrix = cv2.getPerspectiveTransform(ordered_pts, dst)
-        
-        # Apply perspective transform
-        cropped = cv2.warpPerspective(image, matrix, (max_width, max_height))
-        
-        return cropped
-    else:
-        # Fall back to bounding rectangle of largest contour
-        largest = contours[0]
-        x, y, cw, ch = cv2.boundingRect(largest)
-        
-        # Add small margin
-        margin = 5
-        x = max(0, x - margin)
-        y = max(0, y - margin)
-        cw = min(image.shape[1] - x, cw + 2 * margin)
-        ch = min(image.shape[0] - y, ch + 2 * margin)
-        
-        return image[y:y+ch, x:x+cw]
+
+    # Convert to grayscale
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if len(image.shape) == 3 else image.copy()
+
+    # Threshold: anything darker than 240 is "content"
+    _, thresh = cv2.threshold(gray, 240, 255, cv2.THRESH_BINARY_INV)
+
+    # Find non-zero (content) pixels
+    coords = cv2.findNonZero(thresh)
+    if coords is None:
+        return image
+
+    x, y, cw, ch = cv2.boundingRect(coords)
+
+    # Safety check: don't crop if content fills <50% of image (likely failed detection)
+    if cw < w * 0.4 or ch < h * 0.4:
+        return image
+
+    # Add a 2% margin
+    margin_x = max(10, int(w * 0.02))
+    margin_y = max(10, int(h * 0.02))
+    x1 = max(0, x - margin_x)
+    y1 = max(0, y - margin_y)
+    x2 = min(w, x + cw + margin_x)
+    y2 = min(h, y + ch + margin_y)
+
+    # Only crop if we're removing less than 15% from each side
+    if (x1 / w > 0.15) or (y1 / h > 0.15) or ((w - x2) / w > 0.15) or ((h - y2) / h > 0.15):
+        return image
+
+    return image[y1:y2, x1:x2]
 
 
 def denoise(image: np.ndarray) -> np.ndarray:

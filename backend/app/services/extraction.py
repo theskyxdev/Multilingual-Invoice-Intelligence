@@ -213,54 +213,47 @@ class RuleBasedExtractor(BaseExtractor):
     
     def _extract_shop_name(self, detections: list) -> Tuple[Optional[str], float]:
         """
-        Extract shop name from top-most detections.
-        
-        From top 20% of detections (by Y coordinate), find longest text 
-        with confidence >= threshold.
-        
-        Args:
-            detections: List of detection dicts with text, bbox, confidence
-            
-        Returns:
-            Tuple of (value, confidence)
+        Extract shop name from the top of the document.
+
+        Strategy:
+        1. Take top-10% of detections by Y coordinate.
+        2. Skip lines that look like GSTIN, invoice numbers, dates, or single words.
+        3. Prefer the longest clean text line.
         """
         if not detections:
             return None, 0.0
-        
-        # Sort by Y coordinate
+
         sorted_dets = sorted(detections, key=lambda d: self._get_bbox_y(d.get('bbox')))
-        
-        if not sorted_dets:
-            return None, 0.0
-        
-        # Get top 20% of detections
-        top_count = max(1, len(sorted_dets) // 5)
-        top_dets = sorted_dets[:top_count]
-        
-        # Find longest text with confidence >= threshold
-        best_text = None
-        best_conf = 0.0
-        best_len = 0
-        
+        top_count   = max(3, len(sorted_dets) // 10)   # top 10%, at least 3
+        top_dets    = sorted_dets[:top_count]
+
+        # Patterns to skip — these are not shop names
+        skip_patterns = [
+            self.GSTIN_PATTERN,
+            re.compile(r'\d{1,2}[/\-.]\d{1,2}[/\-.]\d{4}'),   # date
+            re.compile(r'(INV|BILL|GST|INVOICE|TAX)\s*[-/#]', re.IGNORECASE),
+            re.compile(r'^(GSTIN|TAX\s*INVOICE|INVOICE|BILL)$', re.IGNORECASE),
+        ]
+
+        best, best_conf, best_len = None, 0.0, 0
         for det in top_dets:
-            text = det.get('text', '')
+            text = det.get('text', '').strip()
             conf = det.get('confidence', 0.0)
-            
-            if conf >= self.ocr_confidence_threshold and len(text) > best_len:
-                best_text = text
-                best_conf = conf
-                best_len = len(text)
-        
-        # If nothing above threshold, take longest from top detections anyway
-        if best_text is None and top_dets:
+            if len(text) < 3:
+                continue
+            if any(p.search(text) for p in skip_patterns):
+                continue
+            if len(text) > best_len:
+                best, best_conf, best_len = text, conf, len(text)
+
+        # Fallback: just take the longest top line without filtering
+        if best is None and top_dets:
             for det in top_dets:
-                text = det.get('text', '')
+                text = det.get('text', '').strip()
                 if len(text) > best_len:
-                    best_text = text
-                    best_conf = det.get('confidence', 0.0)
-                    best_len = len(text)
-        
-        return best_text, best_conf
+                    best, best_conf, best_len = text, det.get('confidence', 0.0), len(text)
+
+        return best, best_conf
     
     def _extract_gstin(self, raw_text: str, detections: list) -> Tuple[Optional[str], float]:
         """
@@ -361,35 +354,28 @@ class RuleBasedExtractor(BaseExtractor):
     
     def _extract_invoice_number(self, raw_text: str, detections: list) -> Tuple[Optional[str], float]:
         r"""
-        Extract invoice number using patterns.
-        
-        Patterns:
-        - INV[-/][0-9]{4}[-/][0-9]+
-        - Bill No[.:# ]\s*([A-Z0-9/-]+)
-        - Invoice No[.:# ]\s*([A-Z0-9/-]+)
-        - Invoice Number[.:# ]\s*([A-Z0-9/-]+)
-        - No[.:# ]\s*([A-Z0-9/-]+)
-        
-        Args:
-            raw_text: Full OCR text
-            detections: List of detection dicts
-            
-        Returns:
-            Tuple of (invoice_number, confidence)
+        Extract invoice number.
+
+        Tries label-prefixed patterns first (most reliable), then bare INV- patterns.
+        Returns the first match found in document order.
         """
-        patterns = [
-            (r'INV[-/]\d{4}[-/]\d+', 0.7),  # INV-2024-001 pattern
-            (r'Bill\s*No[.:#]?\s*([A-Z0-9/-]+)', 0.9),
-            (r'Invoice\s*No[.:#]?\s*([A-Z0-9/-]+)', 0.9),
-            (r'Invoice\s*Number[.:#]?\s*([A-Z0-9/-]+)', 0.9),
-            (r'No[.:#]?\s*([A-Z0-9/-]+)', 0.85),
+        # Label-anchored patterns — highest confidence
+        labeled = [
+            (r'(?:Invoice\s*No|Bill\s*No|Invoice\s*Number|Inv\s*No)[.:#\s]*([A-Z0-9/\-]+)', 0.92),
+            (r'(?:No|#)[.:\s]+([A-Z0-9/\-]{4,20})', 0.80),
         ]
-        
-        for pattern, conf in patterns:
-            match = re.search(pattern, raw_text, re.IGNORECASE)
-            if match:
-                return match.group(), conf
-        
+        for pat, conf in labeled:
+            m = re.search(pat, raw_text, re.IGNORECASE)
+            if m:
+                val = m.group(1).strip().rstrip('.,')
+                if len(val) >= 3:
+                    return val, conf
+
+        # Bare INV/BILL prefix pattern
+        m = re.search(r'\b(INV[-/][\d\w/\-]{3,20})\b', raw_text, re.IGNORECASE)
+        if m:
+            return m.group(1), 0.75
+
         return None, 0.0
     
     def _extract_date(self, raw_text: str, detections: list) -> Tuple[Optional[str], float]:
@@ -708,31 +694,33 @@ class RuleBasedExtractor(BaseExtractor):
     def _parse_amount_to_paise(self, text: str) -> Optional[int]:
         """
         Parse amount string to paise (integer).
-        
-        Args:
-            text: Amount string like '1,234.56' or '₹100'
-            
-        Returns:
-            Integer paise value or None if parsing fails
+
+        Handles: ₹1,234.56 · Rs.100 · 1234.50 · 1,500
+        Rejects: pure integers that look like years (2020-2030),
+                 single-digit or zero amounts, and GSTIN-like strings.
         """
         if not text:
             return None
-        
+        # Must contain at least one digit
+        if not re.search(r'\d', text):
+            return None
         try:
-            # Remove currency symbols
-            cleaned = re.sub(r'[₹$]|Rs\.?|INR', '', text, flags=re.IGNORECASE)
-            # Remove commas
-            cleaned = cleaned.replace(',', '')
-            # Strip whitespace
-            cleaned = cleaned.strip()
-            
+            # Remove currency symbols and labels
+            cleaned = re.sub(r'[₹$]|Rs\.?|INR\s*', '', text, flags=re.IGNORECASE).strip()
+            cleaned = cleaned.replace(',', '').strip()
+            # Remove trailing % signs
+            cleaned = cleaned.rstrip('%').strip()
             if not cleaned:
                 return None
-            
-            # Parse as float
             amount = float(cleaned)
-            
-            # Convert to paise
+            # Reject suspicious values
+            if amount <= 0:
+                return None
+            if amount > 10_000_000:   # > ₹1 lakh in paise = 10M — likely not a price
+                return None
+            # Reject year-like integers
+            if cleaned.isdigit() and 2000 <= int(cleaned) <= 2099:
+                return None
             return round(amount * 100)
         except (ValueError, AttributeError):
             return None
