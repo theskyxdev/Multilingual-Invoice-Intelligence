@@ -190,3 +190,34 @@ class OCRResponse(BaseModel):
     duration_ms: float
     raw_text_preview: str  # first 200 chars of raw_text
     error: Optional[str] = None
+
+
+# ============================================================
+# Extraction Schemas
+# ============================================================
+
+class ExtractionFieldDetail(BaseModel):
+    """Schema for individual extraction field details."""
+    value: Optional[str] = None
+    original_value: Optional[str] = None
+    confidence: Optional[float] = None
+    low_confidence: bool = False
+
+
+class ExtractionResponse(BaseModel):
+    """Schema for extraction endpoint response."""
+    bill_id: int
+    invoice_id: int
+    status: str
+    shop_name: Optional[ExtractionFieldDetail] = None
+    gstin: Optional[ExtractionFieldDetail] = None
+    invoice_number: Optional[ExtractionFieldDetail] = None
+    invoice_date: Optional[ExtractionFieldDetail] = None
+    total_paise: Optional[int] = None
+    cgst_paise: Optional[int] = None
+    sgst_paise: Optional[int] = None
+    igst_paise: Optional[int] = None
+    line_item_count: int = 0
+    low_confidence_fields: List[str] = []
+    validation_flags: List[str] = []
+    error: Optional[str] = None

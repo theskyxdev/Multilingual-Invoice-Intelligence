@@ -4,6 +4,7 @@ Bill management API endpoints.
 Provides CRUD operations for bills and their associated invoices,
 line items, and corrections.
 """
+import json
 import os
 from pathlib import Path
 from typing import List
@@ -20,7 +21,11 @@ from ..schemas import (
     BillUpdate,
     CorrectionCreate,
     CorrectionResponse,
+    ExtractionResponse,
+    ExtractionFieldDetail,
 )
+from ..services.extraction import RuleBasedExtractor
+from ..services.invoice_service import create_invoice_from_extraction
 
 router = APIRouter(prefix="/bills", tags=["bills"])
 
@@ -223,3 +228,88 @@ def create_correction(
     db.refresh(new_correction)
     
     return new_correction
+
+
+@router.post("/{bill_id}/extract", response_model=ExtractionResponse)
+def extract_invoice(bill_id: int, db: Session = Depends(get_db)):
+    """
+    Extract invoice data from OCR results.
+    
+    Runs rule-based extraction on the bill's OCR data and creates
+    an Invoice record with line items.
+    
+    Returns 400 if OCR has not been run on the bill.
+    """
+    bill = get_bill_or_404(bill_id, db)
+    
+    # Check if OCR has been run
+    if bill.raw_ocr_text is None and bill.ocr_bounding_boxes is None:
+        raise HTTPException(
+            status_code=400,
+            detail="OCR has not been run on this bill. Run POST /bills/{id}/ocr first."
+        )
+    
+    try:
+        # Parse detections
+        detections = json.loads(bill.ocr_bounding_boxes) if bill.ocr_bounding_boxes else []
+        
+        # Build OCR result
+        ocr_result = {
+            'raw_text': bill.raw_ocr_text or '',
+            'detections': detections
+        }
+        
+        # Run extraction
+        extractor = RuleBasedExtractor()
+        extraction_result = extractor.extract(ocr_result)
+        
+        # Create invoice in database
+        invoice = create_invoice_from_extraction(bill_id, extraction_result, db)
+        
+        # Update bill status
+        bill.status = 'extracted'
+        db.commit()
+        
+        # Build confidence thresholds for low-confidence fields
+        low_confidence_fields = []
+        confidence_scores = extraction_result.get('confidence_scores', {})
+        threshold = 0.75
+        
+        for field, score in confidence_scores.items():
+            if score < threshold:
+                low_confidence_fields.append(field)
+        
+        # Build response
+        def build_field_detail(field_name: str) -> ExtractionFieldDetail:
+            value = extraction_result.get(field_name)
+            original = extraction_result.get(f'{field_name}_original')
+            conf = confidence_scores.get(field_name)
+            return ExtractionFieldDetail(
+                value=str(value) if value is not None else None,
+                original_value=str(original) if original is not None else None,
+                confidence=conf,
+                low_confidence=conf is not None and conf < threshold
+            )
+        
+        return ExtractionResponse(
+            bill_id=bill_id,
+            invoice_id=invoice.id,
+            status='extracted',
+            shop_name=build_field_detail('shop_name') if extraction_result.get('shop_name') else None,
+            gstin=build_field_detail('gstin') if extraction_result.get('gstin') else None,
+            invoice_number=build_field_detail('invoice_number') if extraction_result.get('invoice_number') else None,
+            invoice_date=build_field_detail('invoice_date') if extraction_result.get('invoice_date') else None,
+            total_paise=extraction_result.get('total_paise'),
+            cgst_paise=extraction_result.get('cgst_paise'),
+            sgst_paise=extraction_result.get('sgst_paise'),
+            igst_paise=extraction_result.get('igst_paise'),
+            line_item_count=len(extraction_result.get('line_items', [])),
+            low_confidence_fields=low_confidence_fields,
+            validation_flags=extraction_result.get('validation_flags', []),
+            error=None
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=422, detail=str(e))
