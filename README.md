@@ -58,7 +58,7 @@
 ---
 <img width="1902" height="1015" alt="Screenshot 2026-12-30 111039" src="https://github.com/user-attachments/assets/a2cdc500-bce2-4f22-832e-1a5adc15e138" />
 
-<img width="1902" height="1015" alt="Screenshot 2026-12-30 111039" src="https://github.com/user-attachments/assets/4a836f73-eeea-4c6d-95fd-dbfeb08a9989" />
+<img width="1516" height="1038" alt="Screenshot 2026-12-30 111115" src="https://github.com/user-attachments/assets/c95395df-70d6-49b9-9907-6fb7b96e9fbd" />
 
 
 
